@@ -1,10 +1,9 @@
-#include <iostream> // Libreria para entrada y salida de datos
+#include <iostream> // Libreria para mostrar mensajes y leer datos
 #include <string>   // Libreria para manejar textos
 using namespace std; // Uso del espacio de nombres estandar
 
-// Admin inicial: usuario admin / clave admin123
+// Admin: usuario admin / clave admin123
 
-// 1. CLASE BASE
 class Usuario { // Se define la clase Usuario
 private: // Atributos privados de Usuario
     string usuario, clave, nombre, rol; // Variables de datos del usuario
@@ -20,7 +19,6 @@ public: // Metodos publicos de la clase
     bool validarClave(string c) const { return c == clave; } // Valida si la clave coincide
 }; // Fin de la clase Usuario
 
-// 2. CLASES HIJAS (Herencia)
 class Admin : public Usuario { // Se define la clase Admin heredando de Usuario
 public: // Metodos publicos
     Admin(string u, string c, string n) : Usuario(u, c, n, "ADMIN") {} // Constructor de Admin
@@ -39,7 +37,6 @@ public: // Metodos publicos
     ~Cliente() {} // Destructor de Cliente
 }; // Fin de la clase Cliente
 
-// 3. CLASE CUENTA
 class Cuenta { // Se define la clase Cuenta
 private: // Atributos y metodos privados
     int numero = 0; // Numero de cuenta
@@ -95,11 +92,27 @@ int cantUsuarios = 0; // Contador global de usuarios
 Cuenta cuentas[20]; // Arreglo global de cuentas
 int cantCuentas = 0; // Contador global de cuentas
 
-int leerNumero(string mensaje) { // Funcion para leer un numero
-    int n; // Variable entera
-    cout << mensaje; // Muestra el mensaje
-    cin >> n; // Lee el numero
-    return n; // Retorna el numero
+int leerNumero(string mensaje) { // Funcion para leer un numero validado
+    string s; // Variable de texto para capturar la entrada
+    while (true) { // Ciclo infinito hasta que ingrese un numero valido
+        cout << mensaje; // Muestra el mensaje
+        cin >> ws; // Limpia espacios en blanco pendientes
+        getline(cin, s); // Lee toda la linea ingresada
+
+        bool esNumero = true; // Bandera para verificar si todos son digitos
+        int n = 0; // Variable donde se armara el numero entero
+
+        for (int i = 0; s[i] != '\0'; i++) { // Recorre el texto caracter por caracter hasta el final
+            if (s[i] < '0' || s[i] > '9') { // Si el caracter no es un digito del 0 al 9
+                esNumero = false; // Marca que no es un numero valido
+                break; // Sale del ciclo for
+            } // Fin del if
+            n = n * 10 + (s[i] - '0'); // Convierte el caracter a digito y lo suma al numero
+        } // Fin del ciclo for
+
+        if (esNumero) return n; // Si todo fue valido, retorna el numero entero
+        cout << "Dato invalido, intente de nuevo.\n"; // Si hubo letras o simbolos, muestra error
+    } // Fin del ciclo while
 } // Fin de leerNumero
 
 string leerTexto(string mensaje) { // Funcion para leer un texto
@@ -116,11 +129,11 @@ int buscarUsuario(string u) { // Funcion para buscar un usuario por nombre
     return -1; // Retorna -1 si no existe
 } // Fin de buscarUsuario
 
-int buscarCuenta(int num) { // Funcion para buscar una cuenta por numero
+int buscarCuentaPorUsuario(string u) { // Funcion para buscar una cuenta por el usuario titular
     for (int i = 0; i < cantCuentas; i++) // Recorre el arreglo de cuentas
-        if (cuentas[i].getNumero() == num) return i; // Retorna la posicion si la encuentra
-    return -1; // Retorna -1 si no existe
-} // Fin de buscarCuenta
+        if (cuentas[i].getTitular() == u) return i; // Retorna la posicion si el titular coincide
+    return -1; // Retorna -1 si no tiene cuenta
+} // Fin de buscarCuentaPorUsuario
 
 void crearUsuario(string rol) { // Funcion para crear un trabajador o cliente
     string u = leerTexto("Usuario: "); // Pide el usuario
@@ -163,27 +176,10 @@ void menuTrabajador() { // Funcion del menu trabajador
             string u = leerTexto("Usuario del cliente: "); // Pide el usuario del cliente
             int i = buscarUsuario(u); // Busca al cliente
             if (i == -1 || usuarios[i].getRol() != "CLIENTE") { cout << "Cliente no encontrado.\n"; } // Valida que sea un cliente existente
-            else { // Si existe
+            else if (buscarCuentaPorUsuario(u) != -1) { cout << "Este cliente ya tiene una cuenta.\n"; } // Valida que no tenga cuenta previa
+            else { // Si todo es valido
                 int dep = leerNumero("Deposito inicial (0 si no hay): "); // Pide deposito inicial
-                cuentas[cantCuentas].setNumero(1 + cantCuentas); // Asigna numero de cuenta empezando desde 1
+                cuentas[cantCuentas].setNumero(1 + cantCuentas); // Asigna numero de cuenta
                 cuentas[cantCuentas].setTitular(u); // Asigna titular de la cuenta
                 if (dep > 0) cuentas[cantCuentas].depositar(dep, "Deposito inicial"); // Realiza deposito inicial si es mayor a 0
                 cout << "Cuenta creada. Numero: " << cuentas[cantCuentas].getNumero() << "\n"; // Muestra numero asignado
-                cantCuentas++; // Incrementa contador de cuentas
-            } // Fin del else
-        } else if (op == 3) { // Si elige 3
-            int i = buscarCuenta(leerNumero("Numero de cuenta: ")); // Busca la cuenta ingresada
-            int monto = leerNumero("Monto a depositar: "); // Pide el monto
-            if (i == -1) cout << "Cuenta no encontrada.\n"; // Valida si existe la cuenta
-            else if (cuentas[i].depositar(monto, "Deposito en ventanilla")) cout << "Deposito exitoso.\n"; // Deposita el monto
-        } else if (op == 4) { // Si elige 4
-            for (int i = 0; i < cantCuentas; i++) // Recorre todas las cuentas
-                cout << "  Cuenta " << cuentas[i].getNumero() << " | " << cuentas[i].getTitular() // Imprime numero y titular
-                     << " | Saldo: " << cuentas[i].getSaldo() << "\n"; // Imprime saldo
-        } // Fin del if-else
-    } while (op != 0); // Repite mientras no sea 0
-} // Fin de menuTrabajador
-
-void menuCliente(string usuario) { // Funcion del menu cliente
-    int op; // Variable para la opcion
-    do { // Inicio del ciclo do-while
