@@ -165,7 +165,7 @@ void menuTrabajador() { // Funcion del menu trabajador
             if (i == -1 || usuarios[i].getRol() != "CLIENTE") { cout << "Cliente no encontrado.\n"; } // Valida que sea un cliente existente
             else { // Si existe
                 int dep = leerNumero("Deposito inicial (0 si no hay): "); // Pide deposito inicial
-                cuentas[cantCuentas].setNumero(1001 + cantCuentas); // Asigna numero de cuenta
+                cuentas[cantCuentas].setNumero(1 + cantCuentas); // Asigna numero de cuenta empezando desde 1
                 cuentas[cantCuentas].setTitular(u); // Asigna titular de la cuenta
                 if (dep > 0) cuentas[cantCuentas].depositar(dep, "Deposito inicial"); // Realiza deposito inicial si es mayor a 0
                 cout << "Cuenta creada. Numero: " << cuentas[cantCuentas].getNumero() << "\n"; // Muestra numero asignado
